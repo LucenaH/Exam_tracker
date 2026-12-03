@@ -38,10 +38,16 @@
     }
   </script>
 
-  <!-- Firebase SDK (Browser ESM) -->
+  <!-- Firebase SDK (Auth only) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDbOB6SUPhuGqRxcHhJ1Udkd19Q8TM7PfU",
@@ -54,11 +60,17 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    const analytics = getAnalytics(app);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
 
-    window.firebaseApp = app;
-    window.firebaseAnalytics = analytics;
+    window.firebaseAuth = {
+      auth,
+      signInWithGoogle: () => signInWithPopup(auth, provider),
+      signOutUser: () => signOut(auth),
+      onAuthChanged: (callback) => onAuthStateChanged(auth, callback)
+    };
   </script>
+
   <style>
     body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #1e293b; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -70,7 +82,7 @@
   <div id="root"></div>
 
   <script type="text/babel">
-    const { useState, useMemo } = React;
+    const { useState, useMemo, useEffect } = React;
 
     // Class Periods Schedule
     const CLASS_PERIODS = [
@@ -122,7 +134,6 @@
       { id: 's11', name: 'Kate Harris', grade: 11, classes: ['c4', 'c6'], role: 'student', avatar: '👩‍🎓' },
       { id: 's12', name: 'Liam Clark', grade: 11, classes: ['c5', 'c6'], role: 'student', avatar: '👨‍🎓' },
     ];
-
     // Helper to format dates YYYY-MM-DD
     const getTodayStr = () => new Date().toISOString().split('T')[0];
     const addDaysStr = (days) => {
